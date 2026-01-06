@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Faculty Dashboard - CIT</title>
+    <style>
+        /* 1. LAYOUT & RESET */
+        body {
+            margin: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            background-color: #f4f7f6;
+            overflow: hidden;
+        }
+
+        /* 2. COMPACT HEADER (65px) */
+        .top-header {
+            display: flex;
+            align-items: center;
+            background-color: white;
+            border-bottom: 1px solid #ddd;
+            height: 65px; 
+            width: 100%;
+            z-index: 100;
+        }
+
+        .logo-container {
+            width: 240px; 
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-right: 1px solid #ddd;
+            padding: 0;
+            background-color: #fff;
+        }
+
+        .logo-container img {
+            height: 100%;
+            width: 100%;
+            object-fit: fill;
+            display: block;
+        }
+
+        .header-banner {
+            flex-grow: 1;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 25px;
+        }
+
+        .header-banner h2 {
+            color: #1a73e8;
+            margin: 0;
+            font-size: 18px;
+            letter-spacing: 0.5px;
+        }
+
+        /* 3. PROFILE WRAPPER & RED LOGOUT */
+        .profile-wrapper {
+            position: relative;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            cursor: pointer;
+            padding: 5px 10px;
+            border-radius: 30px;
+            transition: 0.2s;
+        }
+
+        .profile-wrapper:hover { background-color: #f0f4f8; }
+
+        .student-name-header { font-size: 14px; font-weight: 600; color: #444; }
+
+        .profile-trigger {
+            width: 38px; height: 38px;
+            border-radius: 50%; border: 2px solid #1a73e8;
+            object-fit: cover;
+        }
+
+        .dropdown-menu {
+            display: none; 
+            position: absolute; 
+            right: 0; 
+            top: 50px; 
+            background: white; 
+            min-width: 170px; 
+            border-radius: 8px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1); 
+            z-index: 1001;
+            border: 1px solid #eee;
+            overflow: hidden;
+        }
+
+        .dropdown-menu a { 
+            padding: 12px 16px; 
+            display: block; 
+            text-decoration: none; 
+            color: #333; 
+            font-size: 14px; 
+        }
+        
+        .dropdown-menu a:hover { background: #f1f1f1; }
+
+        .dropdown-menu a.logout-btn {
+            color: #d93025; 
+            font-weight: 600;
+            border-top: 1px solid #eee;
+        }
+        .dropdown-menu a.logout-btn:hover { background-color: #fff1f0; }
+
+        /* 4. SIDEBAR WITH FACULTY SUBSECTIONS */
+        .bottom-area { display: flex; flex-grow: 1; overflow: hidden; }
+
+        .sidebar {
+            width: 240px;
+            background-color: #1a73e8;
+            color: white;
+            display: flex;
+            flex-direction: column;
+            overflow-y: auto;
+        }
+
+        .nav-group { border-bottom: 1px solid rgba(255,255,255,0.1); }
+
+        .nav-item {
+            padding: 14px 20px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .nav-item:hover { background-color: #1557b0; }
+
+        .submenu { display: none; background-color: #114692; }
+        .sub-item {
+            padding: 10px 20px 10px 35px;
+            font-size: 13px;
+            cursor: pointer;
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+            display: block;
+            color: #d1e3ff;
+            text-decoration: none;
+        }
+        .sub-item:hover { color: white; background-color: #0d3a7a; }
+
+        .nested-submenu { display: none; background-color: #0a2e61; }
+        .nested-item {
+            padding: 8px 20px 8px 50px;
+            font-size: 12px;
+            color: #a3c7ff;
+            display: block;
+            text-decoration: none;
+        }
+        .nested-item:hover { color: white; background-color: #08254d; }
+
+        .active-menu { display: block; }
+        .arrow { font-size: 10px; transition: transform 0.3s; }
+        .rotate { transform: rotate(90deg); }
+
+        /* 5. FULL FACULTY PROFILE MODAL */
+        .modal-overlay {
+            display: none; position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.6); z-index: 2000;
+            backdrop-filter: blur(2px);
+        }
+
+        .profile-card {
+            background: white; width: 500px; margin: 30px auto;
+            border-radius: 12px; display: flex; flex-direction: column;
+            max-height: 85vh; overflow: hidden;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+        }
+
+        .card-header { background: #1a73e8; color: white; padding: 15px 20px; display: flex; justify-content: space-between; align-items: center;}
+        .card-body { padding: 20px; overflow-y: auto; flex-grow: 1; }
+        
+        .section-header {
+            color: #1a73e8; font-weight: bold; margin: 18px 0 10px 0;
+            font-size: 13px; text-transform: uppercase; letter-spacing: 1px;
+            border-left: 4px solid #1a73e8; padding-left: 10px;
+            background: #f8f9fa; padding-top: 5px; padding-bottom: 5px;
+        }
+
+        .info-row { display: grid; grid-template-columns: 180px 1fr; margin-bottom: 10px; font-size: 13.5px; }
+        .label { font-weight: bold; color: #555; }
+        .value { color: #222; }
+        .show { display: block; }
+
+        .main-content {
+            flex-grow: 1;
+            padding: 30px;
+            overflow-y: auto;
+        }
+    </style>
+</head>
+<body>
+
+    <header class="top-header">
+        <div class="logo-container">
+            <img src="images/cit_logo.jpeg" alt="CIT Logo">
+        </div>
+        <div class="header-banner">
+            <h2>Faculty Dashboard</h2>
+            <div class="profile-wrapper" onclick="toggleDropdown(event)">
+                <span class="student-name-header">Dr. Robert Smith</span>
+                <img src="images/faculty_profile.jpeg" class="profile-trigger" alt="Profile">
+                <div id="profileDropdown" class="dropdown-menu">
+                    <a onclick="openProfile()">View Profile</a>
+                    <a href="#">Settings</a>
+                    <a href="logout.html" class="logout-btn">Logout</a>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <div class="bottom-area">
+        <nav class="sidebar">
+            <div class="nav-item">Home</div>
+
+            <div class="nav-group">
+                <div class="nav-item" onclick="toggleMenu('acadMenu', this)">
+                    Academic Management <span class="arrow">▶</span>
+                </div>
+                <div id="acadMenu" class="submenu">
+                    <a class="sub-item">Syllabus Details</a>
+                    <a class="sub-item">Lesson Plan</a>
+                    <div onclick="toggleMenu('markMenu', this, true)" class="sub-item" style="display: flex; justify-content: space-between; align-items: center;">
+                        Mark Entry <span class="arrow">▶</span>
+                    </div>
+                    <div id="markMenu" class="nested-submenu">
+                        <a class="nested-item">Internal Assessment</a>
+                        <a class="nested-item">Assignment Marks</a>
+                        <a class="nested-item">Practical Marks</a>
+                        <a class="nested-item">Semester Entry</a>
+                    </div>
+                    <a class="sub-item">Student Attendance</a>
+                    <a class="sub-item">Study Materials Upload</a>
+                    <a class="sub-item">Result Analysis</a>
+                </div>
+            </div>
+
+            <div class="nav-group">
+                <div class="nav-item" onclick="toggleMenu('timeMenu', this)">Time Management <span class="arrow">▶</span></div>
+                <div id="timeMenu" class="submenu">
+                    <a class="sub-item">Class Timetable</a>
+                    <a class="sub-item">Invigilation Duty</a>
+                    <a class="sub-item">Personal Schedule</a>
+                </div>
+            </div>
+
+            <div class="nav-group">
+                <div class="nav-item" onclick="toggleMenu('finMenu', this)">Finance & Salary <span class="arrow">▶</span></div>
+                <div id="finMenu" class="submenu">
+                    <a class="sub-item">Salary Slip</a>
+                    <a class="sub-item">Income Tax (Form 16)</a>
+                    <a class="sub-item">Reimbursements</a>
+                    <a class="sub-item">PF Statement</a>
+                </div>
+            </div>
+
+            <div class="nav-group">
+                <div class="nav-item" onclick="toggleMenu('discMenu', this)">Faculty Forums <span class="arrow">▶</span></div>
+                <div id="discMenu" class="submenu">
+                    <a class="sub-item">Department Polls</a>
+                    <a class="sub-item">Student Counseling</a>
+                </div>
+            </div>
+
+            <div class="nav-group">
+                <div class="nav-item" onclick="toggleMenu('adminMenu', this)">Administration <span class="arrow">▶</span></div>
+                <div id="adminMenu" class="submenu">
+                    <a class="sub-item">Apply Leave (CL/EL)</a>
+                    <a class="sub-item">Conference Approvals</a>
+                    <a class="sub-item">OD/On-Duty Approval</a>
+                </div>
+            </div>
+        </nav>
+
+        <main class="main-content">
+            <h1>Welcome, Dr. Robert Smith</h1>
+            <p>Faculty dashboard formatted with the standard CIT Sidebar and Header navigation.</p>
+        </main>
+    </div>
+
+    <div class="modal-overlay" id="profileModal">
+        <div class="profile-card">
+            <div class="card-header">
+                <span style="font-weight: 600;">FACULTY PROFILE</span>
+                <span style="cursor:pointer; font-size: 24px;" onclick="closeProfile()">&times;</span>
+            </div>
+            <div class="card-body">
+                <div style="text-align: center; margin-bottom: 15px;">
+                    <img src="images/faculty_profile.jpeg" style="width: 70px; height: 70px; border-radius: 50%; border: 3px solid #1a73e8; object-fit: cover;">
+                    <h2 style="margin: 5px 0 0 0; color: #1a73e8; font-size: 20px;">Dr. Robert Smith</h2>
+                    <span style="color: #777; font-size: 14px;">ID: CIT_FAC_1024</span>
+                </div>
+
+                <div class="section-header">Official details</div>
+                <div class="info-row"><div class="label">Designation:</div><div class="value">Associate Professor</div></div>
+                <div class="info-row"><div class="label">Department:</div><div class="value">CSE</div></div>
+                <div class="info-row"><div class="label">Experience:</div><div class="value">12 Years</div></div>
+                <div class="info-row"><div class="label">Official Email:</div><div class="value">robert.smith@cit.edu.in</div></div>
+                <div class="info-row"><div class="label">Qualification:</div><div class="value">M.E., Ph.D.</div></div>
+
+                <div class="section-header">Personal details</div>
+                <div class="info-row"><div class="label">Phone:</div><div class="value">9840012345</div></div>
+                <div class="info-row"><div class="label">Blood Group:</div><div class="value">A+ Positive</div></div>
+                <div class="info-row"><div class="label">Address:</div><div class="value">No.45, Staff Quarters, CIT Campus</div></div>
+                <div class="info-row"><div class="label">Nationality:</div><div class="value">Indian</div></div>
+
+                <div class="section-header">Research details</div>
+                <div class="info-row"><div class="label">Specialization:</div><div class="value">Artificial Intelligence</div></div>
+                <div class="info-row"><div class="label">Journal Papers:</div><div class="value">15 Published</div></div>
+                <div class="info-row"><div class="label">Patents:</div><div class="value">02 Filed</div></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function toggleMenu(menuId, element, isNested = false) {
+            if (isNested) event.stopPropagation();
+            const menu = document.getElementById(menuId);
+            const arrow = element.querySelector('.arrow');
+            menu.classList.toggle('active-menu');
+            if(arrow) arrow.classList.toggle('rotate');
+        }
+
+        function toggleDropdown(e) {
+            e.stopPropagation();
+            document.getElementById("profileDropdown").classList.toggle("show");
+        }
+
+        function openProfile() {
+            document.getElementById('profileModal').style.display = 'block';
+            document.getElementById("profileDropdown").classList.remove("show");
+        }
+
+        function closeProfile() {
+            document.getElementById('profileModal').style.display = 'none';
+        }
+
+        window.onclick = function(event) {
+            if (!event.target.closest('.profile-wrapper')) {
+                var dd = document.getElementById("profileDropdown");
+                if (dd && dd.classList.contains('show')) dd.classList.remove('show');
+            }
+            if (event.target.className === 'modal-overlay') {
+                closeProfile();
+            }
+        }
+    </script>
+</body>
+</html>

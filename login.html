@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>CIT Login</title>
+    <link rel="stylesheet" href="design/style.css">
+
+</head>
+<script src="script/captcha.js"></script>
+
+<body>
+
+    <div class="container">
+
+        <!-- LOGO -->
+        <div class="logo">
+            <img src="images/cit_logo.jpeg" alt="CIT Logo">
+        </div>
+
+        <!-- Role Selection -->
+        <input type="radio" name="role" id="faculty">
+        <input type="radio" name="role" id="student" checked>
+
+        <div class="tabs">
+            <label for="faculty" class="faculty-tab">Faculty</label>
+            <label for="student" class="student-tab">Student</label>
+        </div>
+
+        <!-- Student Login -->
+        <div class="form student-form">
+            <h2>Student Login</h2>
+            <form action="student_dashboard.html" onsubmit="return validateStudentCaptcha()">
+                <input type="text" placeholder="Register Number" required>
+                <input type="password" placeholder="Password" required>
+                <div class="captcha-box">
+                    <span class="captcha-text" id="studentCaptcha"></span>
+                    <span class="refresh" onclick="generateStudentCaptcha()">↻</span>
+                </div>
+
+                <input type="text" id="studentCaptchaInput" placeholder="Enter Captcha" required>
+
+                <button type="submit">Login</button>
+            </form>
+        </div>
+
+        <!-- Faculty Login -->
+        <div class="form faculty-form">
+            <h2>Faculty Login</h2>
+            <form action="faculty_dashboard.html" onsubmit="return validateFacultyCaptcha()">
+                <input type="text" placeholder="Faculty ID" required>
+                <input type="password" placeholder="Password" required>
+                <div class="captcha-box">
+                    <span class="captcha-text" id="facultyCaptcha"></span>
+                    <span class="refresh" onclick="generateFacultyCaptcha()">↻</span>
+                </div>
+
+                <input type="text" id="facultyCaptchaInput" placeholder="Enter Captcha" required>
+                <button type="submit">Login</button>
+            </form>
+        </div>
+
+    </div>
+
+</body>
+
+</html>
